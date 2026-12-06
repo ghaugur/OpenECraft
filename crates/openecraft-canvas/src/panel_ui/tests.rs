@@ -3508,3 +3508,24 @@ fn a_link_of_one_device_is_drawn_in_3d_only_when_selected() {
     ui.selected_wire = Some((an.wiring[link].from.clone(), an.wiring[link].to.clone()));
     assert!(picked(&ui.scene_3d(&ctx, &prj, &an, k, &shown)));
 }
+
+#[test]
+fn layout_menus_take_titles_and_keys_from_the_command_table() {
+    use crate::shortcuts::{Shortcut, Shortcuts};
+    let ctx = egui::Context::default();
+    for cmd in [Cmd::Cut, Cmd::Copy, Cmd::Paste, Cmd::Delete] {
+        let (title, keys) = cmd_entry_text(&ctx, cmd);
+        assert_eq!(title, tr(crate::commands::def(cmd).title));
+        assert_eq!(keys, Shortcuts::default().cmd_text(cmd));
+    }
+    // A user who rebinds Delete sees the new key in the 2D and 3D menus.
+    let key = Shortcut::parse("Ctrl+D").unwrap();
+    let mut user = Shortcuts::default();
+    user.set(crate::commands::def(Cmd::Delete).id, vec![key]);
+    crate::shortcuts::set(&ctx, &user);
+    assert_eq!(cmd_entry_text(&ctx, Cmd::Delete).1, key.text());
+    // No menu of the layout writes its keys by hand.
+    for (file, src) in [("panel_ui.rs", include_str!("../panel_ui.rs")), ("view3d.rs", include_str!("view3d.rs"))] {
+        assert!(!src.contains("shortcut_text(\""), "{file} writes a shortcut as text; take it from the shortcut table");
+    }
+}

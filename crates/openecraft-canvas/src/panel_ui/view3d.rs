@@ -539,7 +539,7 @@ impl PanelUi {
             self.open_properties = true;
             ui.close();
         }
-        let delete = ui.add_enabled(any, egui::Button::new(tr("Delete")).shortcut_text("Del")).on_hover_text(tr("Devices go back to the devices to place"));
+        let delete = super::cmd_entry(ui, Cmd::Delete, any).on_hover_text(tr("Devices go back to the devices to place"));
         if delete.clicked() {
             self.delete_selected_3d(prj);
             ui.close();

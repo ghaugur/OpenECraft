@@ -310,8 +310,10 @@ impl App {
             }
             ui.separator();
             use crate::commands::{def, Cmd};
-            for (cmd, enabled) in [(Cmd::NewSchematicPage, true), (Cmd::RenumberPages, true), (Cmd::DeletePage, self.session.prj.pages.len() > 1 && !pg.locked)] {
-                if ui.add_enabled(enabled, egui::Button::new(tr(def(cmd).title))).clicked() {
+            for (cmd, enabled) in [(Cmd::NewSchematicPage, true), (Cmd::RenumberPages, true), (Cmd::DeletePage, self.page_deletable(i))] {
+                let r = ui.add_enabled(enabled, egui::Button::new(tr(def(cmd).title)).shortcut_text(self.editor.shortcuts.cmd_text(cmd)));
+                let r = if def(cmd).tip.is_empty() { r } else { r.on_hover_text(tr(def(cmd).tip)) };
+                if r.clicked() {
                     action = PageAction::Run(i, cmd);
                     ui.close();
                 }

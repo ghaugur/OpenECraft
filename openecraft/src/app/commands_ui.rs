@@ -41,7 +41,7 @@ impl App {
             Cmd::NextPage => page + 1 < pages,
             Cmd::MovePageUp => page > 0 && openecraft_core::sections::of_page(&self.session.prj, page - 1) == openecraft_core::sections::of_page(&self.session.prj, page),
             Cmd::MovePageDown => page + 1 < pages && openecraft_core::sections::of_page(&self.session.prj, page + 1) == openecraft_core::sections::of_page(&self.session.prj, page),
-            Cmd::DeletePage => self.session.may_delete_page(page, self.page_held_by_other(page)),
+            Cmd::DeletePage => self.page_deletable(page),
             Cmd::CheckInVault => self.vault.origin.is_some() && self.vault.signed_in && !self.vault.busy(),
             Cmd::PdfInLanguage => !self.session.prj.languages.targets.is_empty(),
             Cmd::UpdateReportBlocks => !self.session.prj.report_blocks.is_empty(),
@@ -1015,6 +1015,12 @@ impl App {
     }
 
     /// A button that runs a command (with its shortcut and tooltip).
+    /// Page `page` may be deleted: not the only page, not released, not held by another
+    /// user of a shared project. The rule of Delete page in the ribbon and in the page list.
+    pub(super) fn page_deletable(&self, page: usize) -> bool {
+        self.session.may_delete_page(page, self.page_held_by_other(page))
+    }
+
     pub(super) fn cmd_button(&mut self, ui: &mut egui::Ui, cmd: Cmd) {
         let def = commands::def(cmd);
         let keys = self.editor.shortcuts.cmd_text(cmd);

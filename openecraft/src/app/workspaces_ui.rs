@@ -82,10 +82,7 @@ impl App {
             ui.weak(tr("No saved workspaces yet."));
         }
         ui.separator();
-        if ui.button(tr("Save current…")).on_hover_text(tr("Saves the workspace, the arrangement of the panels and the open windows")).clicked() {
-            self.layout_name = Some(String::new());
-            ui.close();
-        }
+        self.cmd_button(ui, Cmd::SaveWorkspace);
         if let Some(w) = standard {
             self.restore_workspace(w);
             ui.close();

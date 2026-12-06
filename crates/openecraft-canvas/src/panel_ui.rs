@@ -1387,16 +1387,16 @@ impl PanelUi {
         self.control_menu(ui, prj, an);
         self.fittings_menu(ui, prj, ei);
         let any = !self.selection.is_empty();
-        let cut = ui.add_enabled(any, egui::Button::new(tr("Cut")).shortcut_text("Ctrl+X")).on_hover_text(tr("Devices go back to the devices to place"));
+        let cut = cmd_entry(ui, Cmd::Cut, any).on_hover_text(tr("Devices go back to the devices to place"));
         if cut.clicked() {
             self.cut_selection(ui.ctx(), prj);
             ui.close();
         }
-        if ui.add_enabled(any, egui::Button::new(tr("Copy")).shortcut_text("Ctrl+C")).clicked() {
+        if cmd_entry(ui, Cmd::Copy, any).clicked() {
             self.copy_selection(ui.ctx(), prj);
             ui.close();
         }
-        if ui.add_enabled(self.can_paste(), egui::Button::new(tr("Paste")).shortcut_text("Ctrl+V")).clicked() {
+        if cmd_entry(ui, Cmd::Paste, self.can_paste()).clicked() {
             self.paste();
             ui.close();
         }
@@ -1406,7 +1406,7 @@ impl PanelUi {
             self.open_properties = true;
             ui.close();
         }
-        let remove = ui.add_enabled(any, egui::Button::new(tr("Remove")).shortcut_text("Del")).on_hover_text(tr("Devices go back to the devices to place"));
+        let remove = cmd_entry(ui, Cmd::Delete, any).on_hover_text(tr("Devices go back to the devices to place"));
         if remove.clicked() {
             self.remove_selection(prj, ei);
             ui.close();
@@ -5254,6 +5254,18 @@ fn face_summary(items: &[&PanelItem]) -> String {
     .map(|(n, one, many)| if n == 1 { one.to_string() } else { many })
     .collect();
     if parts.is_empty() { tr("empty").to_string() } else { parts.join(", ") }
+}
+
+/// Title and keys of a command for a menu entry, from the command table and the user's
+/// shortcuts, so the layout menus name and key an action as the ribbon and the page do.
+fn cmd_entry_text(ctx: &egui::Context, cmd: Cmd) -> (String, String) {
+    (tr(crate::commands::def(cmd).title).to_string(), crate::shortcuts::get(ctx).cmd_text(cmd))
+}
+
+/// A menu entry of a command (see [`cmd_entry_text`]).
+fn cmd_entry(ui: &mut egui::Ui, cmd: Cmd, enabled: bool) -> egui::Response {
+    let (title, keys) = cmd_entry_text(ui.ctx(), cmd);
+    ui.add_enabled(enabled, egui::Button::new(title).shortcut_text(keys))
 }
 
 #[cfg(test)]

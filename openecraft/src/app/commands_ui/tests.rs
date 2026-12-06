@@ -136,3 +136,21 @@ fn undo_from_the_ribbon_leaves_the_device_index_to_the_next_frame() {
     frame(&mut app, Cmd::Redo);
     assert_eq!(devices(&app), placed);
 }
+
+#[test]
+fn a_page_another_user_holds_is_not_offered_for_deletion() {
+    use openecraft_core::collab::{Lock, Opened, Session, Shared, Target};
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(openecraft_core::sample::demo_project(), None);
+    app.session.page = 1;
+    assert!(app.page_deletable(1) && app.cmd_enabled(Cmd::DeletePage));
+    let opened = Opened { session: Session { user: "anna".into(), session: "s1".into() }, ..Default::default() };
+    app.remote.shared = Some(Shared::open("plant", opened).0);
+    let id = app.session.prj.pages[1].id;
+    app.remote.shared.as_mut().unwrap().locks.push(Lock { target: Target::Page(id), user: "ben".into(), session: "s2".into() });
+    // The ribbon and the page list (navigator) share the rule.
+    assert!(!app.page_deletable(1), "ben holds the page");
+    assert!(!app.cmd_enabled(Cmd::DeletePage));
+    assert!(app.page_deletable(0), "the other pages stay deletable");
+}

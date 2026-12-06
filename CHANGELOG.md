@@ -706,6 +706,11 @@ its GitHub release ([docs/releasing.md](docs/releasing.md)).
   word. The setup now moves the running programs aside first: they keep running until
   they end, the new version is installed, and the next setup removes the old files. It
   writes its log to `%TEMP%\openecraft-update\setup.log`.
+- **Layout menus show the keys you set:** the right-click menus of the panel layout in
+  2D and 3D take the names and keys of Cut, Copy, Paste and Delete from the shortcut
+  table, so a rebound key shows there too; the 2D menu now says Delete like the 3D one.
+  Delete page in the page list is greyed out for a page another user of a shared project
+  holds, as in the ribbon, and the workspace menu offers Save workspace… under that name.
 
 ## [0.1.5] - 2026-12-04
 
